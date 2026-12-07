@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "mediavocab>=1.0.0",
-    "ovos-plugin-manager>=2.8.0a1,<3.0.0",
+    "ovos-plugin-manager>=2.8.0a1",
     "ovos-utils>=0.3.5",
     "spotipy>=2.24.0",
     "requests",
