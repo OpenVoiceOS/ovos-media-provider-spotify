@@ -27,7 +27,6 @@ def store(monkeypatch, tmp_path):
     return add
 
 
-@pytest.mark.xfail(strict=True, raises=ImportError, reason="ovos-media-provider-spotify#8")
 @pytest.mark.parametrize("token", [{"expires_at": 0}, {}], ids=["expired", "no expiry time"])
 def test_an_expired_token_is_refreshed_and_stored(store, token):
     store(**token)
