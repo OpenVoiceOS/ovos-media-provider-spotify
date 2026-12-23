@@ -22,6 +22,7 @@ classifiers = [
 dependencies = [
     "mediavocab>=1.1.0",
     "ovos-plugin-manager>=2.8.0a1",
+    "ovos-spec-tools>=0.4.0a1",
     "ovos-utils>=0.5.0",
     "spotipy>=2.24.0",
     "requests",
@@ -39,6 +40,9 @@ spotify = "ovos_media_provider_spotify:SpotifyMediaProvider"
 
 [tool.setuptools]
 packages = ["ovos_media_provider_spotify"]
+
+[tool.setuptools.package-data]
+ovos_media_provider_spotify = ["locale/*/*.voc"]
 
 [tool.setuptools.dynamic]
 version = { attr = "ovos_media_provider_spotify.version.__version__" }
