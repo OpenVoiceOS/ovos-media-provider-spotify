@@ -118,6 +118,20 @@ class SpotifyClient:
                         strategy=MatchStrategy.DAMERAU_LEVENSHTEIN_SIMILARITY),
         ) * 100)
 
+    def _confidence(self, item: Dict, title: str, artist: str) -> int:
+        """Confidence (0-100) of a track or album for ``<title> by <artist>``.
+
+        The title and the artist count the same. " by " can also be a part of the
+        title ("Stand by Me"), so the whole text is compared with the title too.
+        """
+        name = item["name"]
+        if not artist:
+            return self.best_confidence(name, title)
+        found = fuzzy_match(item["artists"][0]["name"].lower(), artist.lower(),
+                            strategy=MatchStrategy.DAMERAU_LEVENSHTEIN_SIMILARITY) * 100
+        return int(max((self.best_confidence(name, title) + found) / 2,
+                       self.best_confidence(name, f"{title} by {artist}")))
+
     def query_artist(self, artist: str) -> Tuple[int, Dict]:
         """Find an artist; returns (confidence, payload) or NOTHING_FOUND."""
         data = self.spotify.search(artist, type="artist")
@@ -131,37 +145,32 @@ class SpotifyClient:
 
     def query_album(self, album: str) -> Tuple[int, Dict]:
         """Find an album, honouring an optional ``<album> by <artist>``."""
-        by_word = " by "
-        bonus = 0
-        if len(album.split(by_word)) > 1:
-            album, artist = album.split(by_word)
+        artist = ""
+        album_search = album
+        if " by " in album:
+            album, artist = album.rsplit(" by ", 1)
             album_search = f"*{album}* artist:{artist}"
-            bonus = 10
-        else:
-            album_search = album
         data = self.spotify.search(album_search, type="album")
         if data and data["albums"]["items"]:
-            best = data["albums"]["items"][0]["name"].lower()
-            confidence = min(self.best_confidence(best, album) + bonus, 100)
+            confidence = self._confidence(data["albums"]["items"][0], album, artist)
             return confidence, {"data": data, "type": "album"}
         return SpotifyClient.NOTHING_FOUND
 
     def query_song(self, song: str) -> Tuple[int, Dict]:
         """Find the best matching track, honouring ``<song> by <artist>``."""
-        by_word = " by "
-        if len(song.split(by_word)) > 1:
-            song, artist = song.split(by_word)
+        artist = ""
+        song_search = song
+        if " by " in song:
+            song, artist = song.rsplit(" by ", 1)
             song_search = f"*{song}* artist:{artist}"
-        else:
-            song_search = song
         data = self.spotify.search(song_search, type="track")
         if data and data["tracks"]["items"]:
-            tracks = [(self.best_confidence(d["name"], song), d)
+            tracks = [(self._confidence(d, song, artist), d)
                       for d in data["tracks"]["items"]]
             tracks.sort(key=lambda x: x[0], reverse=True)
             tracks = [t for t in tracks if t[0] > tracks[0][0] - 0.1]
             tracks.sort(key=lambda x: x[1]["popularity"])
-            bonus = int(fuzzy_match(
+            bonus = 0 if artist else int(fuzzy_match(
                 song_search, tracks[-1][1]["artists"][0]["name"],
                 strategy=MatchStrategy.TOKEN_SET_RATIO) * 100)
             data["tracks"]["items"] = [tracks[-1][1]]
