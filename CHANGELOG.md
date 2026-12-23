@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.0.1a9](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/tree/0.0.1a9) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/compare/0.0.1a8...0.0.1a9)
+
+**Closed issues:**
+
+- The mediavocab floor admits a version that rejects each Spotify track [\#11](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/issues/11)
+
+**Merged pull requests:**
+
+- fix: refresh an expired token without oauthlib and raise two floors [\#12](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/pull/12) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a8](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/tree/0.0.1a8) (2026-12-07)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/compare/0.0.1a7...0.0.1a8)
