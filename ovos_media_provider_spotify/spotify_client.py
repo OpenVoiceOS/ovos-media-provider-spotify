@@ -18,7 +18,7 @@ import requests
 from ovos_utils.log import LOG
 from ovos_utils.oauth import (OAuthApplicationDatabase, OAuthTokenDatabase,
                               get_oauth_token)
-from ovos_utils.parse import MatchStrategy, fuzzy_match, match_one
+from ovos_utils.parse import MatchStrategy, fuzzy_match
 from ovos_utils.xdg_utils import xdg_config_home
 
 OAUTH_TOKEN_ID = "ocp_spotify"
@@ -44,11 +44,12 @@ class OVOSSpotifyCredentials:
 
             @staticmethod
             def is_token_expired(token_info: dict) -> bool:
-                return time.time() >= token_info["expires_at"]
+                return time.time() >= token_info.get("expires_at", 0)
 
             @staticmethod
             def get_access_token() -> str:
-                t = get_oauth_token(OAUTH_TOKEN_ID, auto_refresh=True)
+                # auto_refresh needs oauthlib; refresh_oauth uses spotipy
+                t = get_oauth_token(OAUTH_TOKEN_ID, auto_refresh=False)
                 if _Creds.is_token_expired(t):
                     LOG.warning("SPOTIFY TOKEN EXPIRED")
                     t = _Creds.refresh_oauth()
