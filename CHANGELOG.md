@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a10](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/tree/0.0.1a10) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/compare/0.0.1a9...0.0.1a10)
+
+**Merged pull requests:**
+
+- fix: search Spotify without its name [\#13](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/pull/13) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a9](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/tree/0.0.1a9) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/compare/0.0.1a8...0.0.1a9)
