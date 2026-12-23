@@ -5,6 +5,7 @@ import pytest
 from mediavocab import MediaType, Signals
 
 from ovos_media_provider_spotify import SpotifyMediaProvider
+from ovos_media_provider_spotify.spotify_client import SpotifyClient
 
 
 def search(title, lang="en-US"):
@@ -35,8 +36,6 @@ def sent(title, lang):
     ("da-DK", "queen på spotify", "queen"),
     ("pl-PL", "queen na spotify", "queen"),
     ("ru-RU", "queen на spotify", "queen"),
-    ("eu-ES", "queen spotify", "queen"),
-    ("en-US", "spotify queen", "queen"),
     ("en-US", "spotify", None),
     ("en-US", "queen", "queen"),
 ])
@@ -51,3 +50,43 @@ def test_the_artist_is_where_the_pipeline_reads_it():
 
 def test_it_serves_music():
     assert SpotifyMediaProvider.SERVED_MEDIA == {MediaType.MUSIC}
+
+
+@pytest.mark.parametrize("title,best", [
+    ("spotify sessions", "Spotify Sessions"),
+    ("sessions on spotify", "Sessions"),
+    ("sessions", "Sessions"),
+    ("spotify thriller", "Thriller"),
+    ("spotify queen", "Bohemian Rhapsody"),
+])
+def test_a_title_can_contain_the_name_of_the_service(title, best):
+    """With the real scores of the client, which searches a small catalogue."""
+    tracks = [{"name": name, "uri": f"spotify:track:{name}", "popularity": 1, "artists": [{"name": artist}]}
+              for name, artist in (("Sessions", "Sia"), ("Spotify Sessions", "Oasis"),
+                                   ("Thriller", "Michael Jackson"), ("Bohemian Rhapsody", "Queen"))]
+
+    def catalogue(query, type):
+        words = set(query.split())
+        items = [t for t in tracks if type == "track" and
+                 words & set(f"{t['name']} {t['artists'][0]['name']}".lower().split())]
+        return {f"{type}s": {"items": items}}
+
+    provider = SpotifyMediaProvider()
+    client = provider._client = SpotifyClient()
+    client._spotify = MagicMock(search=catalogue)
+    results = provider.search(Signals(title=title, medium=MediaType.MUSIC), "en-US")
+    assert max(results, key=lambda r: r.match_confidence).work.title == best
+
+
+@pytest.mark.parametrize("asked,title,artist,low,high", [
+    ("thriller by michael jackson", "Thriller", "Michael Jackson", 100, 100),
+    ("thriller by michael jackson", "Thriller", "Fall Out Boy", 50, 75),
+    ("stand by me by ben e king", "Stand by Me", "Ben E King", 100, 100),
+    ("stand by me", "Stand by Me", "Ben E King", 100, 100),
+])
+def test_the_artist_of_the_request_counts(asked, title, artist, low, high):
+    item = {"name": title, "popularity": 1, "artists": [{"name": artist}]}
+    client = SpotifyClient()
+    client._spotify = MagicMock(search=lambda query, type: {f"{type}s": {"items": [item]}})
+    assert low <= client.query_song(asked)[0] <= high
+    assert low <= client.query_album(asked)[0] <= high

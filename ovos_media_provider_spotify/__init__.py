@@ -132,11 +132,21 @@ class SpotifyMediaProvider(MediaProvider):
                     break
         return out
 
-    def _without_service(self, title: str, lang: str) -> str:
-        """``title`` without the name of the service: "queen on spotify" -> "queen"."""
+    def _queries(self, title: str, lang: str) -> List[str]:
+        """The texts to compare with a result: "queen on spotify" gives ["queen"].
+
+        Without a preposition the name can be a part of the title, so "spotify sessions"
+        gives itself and "sessions". Nothing for the name alone.
+        """
         # a language without the file uses the English one: it is a brand name
         voc_lang = lang if self._locale.voc_list("spotify", lang) else "en-US"
-        return " ".join(self._locale.remove_voc(title, "spotify", voc_lang).split())
+        title = " ".join(title.split())
+        short = " ".join(self._locale.remove_voc(title, "spotify", voc_lang).split())
+        with_preposition = tuple(f" {s}" for s in self._locale.voc_list("spotify", voc_lang)
+                                 if s != "spotify")
+        if not short or title.lower().endswith(with_preposition):
+            return [short] if short else []
+        return list(dict.fromkeys((title, short)))
 
     def search(self, signals: Signals, lang: str = "en-us", *,
                supported_playback_types: Optional[Set[str]] = None,
@@ -151,16 +161,21 @@ class SpotifyMediaProvider(MediaProvider):
         results) — mirroring the deprecated skill's "stay silent when Spotify
         is unavailable" behaviour.
         """
-        title = self._without_service(signals.title or "", lang)
-        query = " ".join(p for p in (title, signals.artist) if p).strip()
-        if not query:
-            return []
+        queries = self._queries(signals.title or "", lang)
+        if signals.artist:
+            queries = [f"{q} {signals.artist}" for q in queries or [""]]
 
-        releases: List[Release] = []
-        for fn in (self._search_tracks, self._search_artists,
-                   self._search_albums):
-            try:
-                releases.extend(fn(query))
-            except Exception:
-                LOG.exception(f"Spotify search step failed: {fn.__name__}")
-        return releases
+        found: Dict[str, Release] = {}
+        for i, query in enumerate(queries):
+            for fn in (self._search_tracks, self._search_artists,
+                       self._search_albums):
+                try:
+                    for release in fn(query.strip()):
+                        # one point less for the second text: on a tie the full title wins
+                        release.match_confidence = max(0.0, release.match_confidence - i / 100)
+                        best = found.get(release.uri)
+                        if best is None or best.match_confidence < release.match_confidence:
+                            found[release.uri] = release
+                except Exception:
+                    LOG.exception(f"Spotify search step failed: {fn.__name__}")
+        return list(found.values())
