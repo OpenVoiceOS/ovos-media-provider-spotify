@@ -33,8 +33,9 @@ ovos-spotify-oauth
 ovos-spotify-autoconfigure
 ```
 
-The last command writes the playback config. [Setup](docs/setup.md) tells you how to start
-`ovos-media`. Then restart OpenVoiceOS.
+The last command writes the playback config. It needs a Spotify Connect device that is online on
+the same account. [Setup](docs/setup.md) tells you how to start `ovos-media`. Then restart
+OpenVoiceOS.
 
 ## Configuration
 

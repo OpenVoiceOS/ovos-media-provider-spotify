@@ -32,7 +32,8 @@ uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
 
 ## Lint and other checks
 
-`.github/workflows/lint.yml` runs `ruff check .`. A ruff finding does not fail the job.
+`.github/workflows/lint.yml` runs `ruff check .` and `actionlint` on the workflow files. A ruff
+finding does not fail the job. An actionlint finding fails it.
 `license_tests.yml`, `pip_audit.yml`, `repo-health.yml` and `release-preview.yml` call the shared
 workflows of `OpenVoiceOS/gh-automations`.
 

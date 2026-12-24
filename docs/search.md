@@ -123,8 +123,9 @@ Each result is a `mediavocab.Release`:
 
 - The result has no album name. See
   [issue 10](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/issues/10).
-- The track length is in `extra["runtime_ms"]` only. The pipeline does not read it, so the player
-  gets no length.
+- The track length is in `extra["runtime_ms"]` only. The pipeline does not read it, so the search
+  result that it sends to the player has no length.
+- The plugin splits a title from an artist only at the English word `by`, in each language.
 - The scores use comparison methods of the package `rapidfuzz`, and this plugin does not declare it.
   Without it, the comparison uses a different method and logs an error on each call. Install
   `rapidfuzz` in the same environment. See

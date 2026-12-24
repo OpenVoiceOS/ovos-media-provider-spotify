@@ -28,8 +28,11 @@ This plugin only searches.
 The pipeline keeps a `spotify:` result only when the player has an audio backend that accepts the
 `spotify` scheme. [ovos-media](https://github.com/OpenVoiceOS/ovos-media) with
 [ovos-media-plugin-spotify](https://github.com/OpenVoiceOS/ovos-media-plugin-spotify) is such a
-player. Playback needs Spotify Premium.
-The pipeline version must be 1.6.2a1 or later.
+player. The pipeline version must be 1.6.2a1 or later.
+
+Playback needs Spotify Premium and a Spotify Connect device that is online. Each playback backend
+plays on one device. While that device is offline, the backend accepts no scheme. So with no
+configured device online, the pipeline drops the `spotify:` results.
 
 `ovos-media` runs as its own service, next to `ovos-audio`. Install it with
 `uv pip install --prerelease=allow ovos-media`. Set `enable_old_audioservice` to `false` in
@@ -47,8 +50,9 @@ The pipeline version must be 1.6.2a1 or later.
     ```
 
 4. Give the client ID and the client secret. Then do the steps that the command prints.
-5. For playback, run `ovos-spotify-autoconfigure`. It lists the Spotify devices of the account and
-   writes them to `mycroft.conf`.
+5. For playback, start a Spotify Connect device on the same account: the Spotify app, a speaker
+   or spotifyd. Then run `ovos-spotify-autoconfigure`. It writes the Spotify devices of the
+   account to `mycroft.conf`, and stops with an error when the account shows none.
 6. Restart OpenVoiceOS.
 
 The command stores the application and the token with the name `ocp_spotify`, in the OAuth store of
