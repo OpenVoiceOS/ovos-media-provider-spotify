@@ -103,7 +103,8 @@ With `by`, the track score and the album score also count the artist name.
 When the plugin searches two texts, the results of the second text lose 0.01.
 A URI that two searches find stays once, with the higher score. The list is not sorted by score.
 
-The pipeline drops a result below its `min_score` (50 of 100 by default).
+The pipeline drops a result below its `min_score`. The default configuration of OpenVoiceOS sets it
+to 40 of 100.
 It takes at most 50 releases from one provider.
 
 ## Result fields
@@ -126,6 +127,8 @@ Each result is a `mediavocab.Release`:
 - The track length is in `extra["runtime_ms"]` only. The pipeline does not read it, so the search
   result that it sends to the player has no length.
 - The plugin splits a title from an artist only at the English word `by`, in each language.
+- Capital letters in the name of the artist lower the score of the artist search. Without `by`, they
+  also lower the artist part of the track score.
 - The scores use comparison methods of the package `rapidfuzz`, and this plugin does not declare it.
   Without it, the comparison uses a different method and logs an error on each call. Install
   `rapidfuzz` in the same environment. See
