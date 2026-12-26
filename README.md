@@ -10,8 +10,9 @@ see: docs/index.md
 This [OpenVoiceOS](https://github.com/OpenVoiceOS) MediaProvider plugin searches the Spotify catalog
 for the OCP media pipeline. It returns tracks as `spotify:` URIs. It does not play audio:
 [ovos-media-plugin-spotify](https://github.com/OpenVoiceOS/ovos-media-plugin-spotify) does that.
-It does the search work of the deprecated skill
-[ovos-skill-spotify](https://github.com/OpenVoiceOS/ovos-skill-spotify).
+It replaces the track, artist and album searches of the deprecated skill
+[ovos-skill-spotify](https://github.com/OpenVoiceOS/ovos-skill-spotify). It does not
+search the playlists of the account.
 
 ## Install
 
