@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.1a11](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/tree/0.0.1a11) (2026-12-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/compare/0.0.1a10...0.0.1a11)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#18](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/pull/18) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.1a10](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/tree/0.0.1a10) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-media-provider-spotify/compare/0.0.1a9...0.0.1a10)
